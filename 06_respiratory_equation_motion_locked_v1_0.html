@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<!-- PulmoPhysics AI Tutor Simulator | Locked v1.0 | Do not modify after version-locking -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Respiratory Equation of Motion Simulator</title>
+<style>
+:root{
+  --bg:#f7f9fb;
+  --card:#ffffff;
+  --ink:#18212f;
+  --muted:#5d6878;
+  --line:#dce3ec;
+  --accent:#1f6feb;
+  --good:#147d3f;
+  --warn:#b26a00;
+  --bad:#b42318;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.45;
+}
+header{
+  padding:28px 20px;
+  background:#101828;
+  color:white;
+}
+header h1{margin:0 0 8px;font-size:28px}
+header p{margin:0;color:#d0d7e2}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:18px;
+  box-shadow:0 2px 10px rgba(16,24,40,.04);
+}
+.full{grid-column:1/-1}
+h2{margin:0 0 12px;font-size:21px}
+h3{margin:16px 0 8px;font-size:17px}
+.formula{
+  font-size:22px;
+  font-weight:700;
+  text-align:center;
+  background:#eef4ff;
+  color:#143b7c;
+  border-radius:12px;
+  padding:14px;
+  margin:12px 0;
+}
+.control{margin:14px 0}
+.control label{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  font-weight:700;
+  margin-bottom:5px;
+}
+input[type=range]{width:100%}
+.output{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.metric{
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px;
+  background:#fbfcfe;
+}
+.metric .label{font-size:13px;color:var(--muted)}
+.metric .value{font-size:22px;font-weight:800;margin-top:4px}
+.interp{
+  border-left:5px solid var(--accent);
+  background:#f0f6ff;
+  padding:12px 14px;
+  border-radius:10px;
+}
+.question{
+  border-left:5px solid var(--warn);
+  background:#fff7ed;
+  padding:12px 14px;
+  border-radius:10px;
+}
+button{
+  background:#101828;
+  color:white;
+  border:none;
+  padding:10px 16px;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:700;
+}
+button:hover{opacity:.9}
+.visual{
+  min-height:220px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px dashed var(--line);
+  border-radius:14px;
+  background:#fbfcfe;
+  position:relative;
+  overflow:hidden;
+}
+.badge{
+  display:inline-block;
+  padding:4px 9px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+  background:#eef4ff;
+  color:#1f4d99;
+}
+.small{font-size:13px;color:var(--muted)}
+.footer{
+  margin-top:18px;
+  color:var(--muted);
+  font-size:13px;
+}
+@media(max-width:800px){
+  .grid{grid-template-columns:1fr}
+  .output{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Respiratory Equation of Motion Simulator</h1>
+  <p>Compliance, resistance, flow, PEEP, peak pressure, and plateau pressure.</p>
+</header>
+<main>
+
+<div class="grid">
+  <section class="card">
+    <h2>Learning objective</h2>
+    <p>Explore how tidal volume, compliance, resistance, flow, and PEEP determine airway pressure.</p>
+    <div class="formula">P = V/C + R × Flow + PEEP</div>
+    <div class="control"><label>Tidal volume <span><span id="vtVal"></span> mL</span></label><input id="vt" type="range" min="200" max="800" step="25" value="500"></div>
+    <div class="control"><label>Compliance <span><span id="cVal"></span> mL/cmH₂O</span></label><input id="comp" type="range" min="10" max="100" step="5" value="50"></div>
+    <div class="control"><label>Resistance <span><span id="rVal"></span> cmH₂O/L/s</span></label><input id="res" type="range" min="5" max="50" step="1" value="10"></div>
+    <div class="control"><label>Inspiratory flow <span><span id="fVal"></span> L/s</span></label><input id="flow" type="range" min="0.2" max="1.5" step="0.1" value="0.6"></div>
+    <div class="control"><label>PEEP <span><span id="peepVal"></span> cmH₂O</span></label><input id="peep" type="range" min="0" max="20" step="1" value="5"></div>
+    <button onclick="resetSim()">Reset</button>
+  </section>
+  <section class="card">
+    <h2>Calculated outputs</h2>
+    <div class="output">
+      <div class="metric"><div class="label">Elastic pressure</div><div class="value" id="pelOut"></div></div>
+      <div class="metric"><div class="label">Resistive pressure</div><div class="value" id="presOut"></div></div>
+      <div class="metric"><div class="label">Estimated plateau pressure</div><div class="value" id="platOut"></div></div>
+      <div class="metric"><div class="label">Estimated peak pressure</div><div class="value" id="peakOut"></div></div>
+      <div class="metric"><div class="label">Dominant problem</div><div class="value" id="domOut"></div></div>
+      <div class="metric"><div class="label">Clinical pattern</div><div class="value" id="clinOut" style="font-size:18px"></div></div>
+    </div>
+  </section>
+  <section class="card full">
+    <h2>Pressure components visual</h2>
+    <div class="visual">
+      <div style="width:85%;max-width:700px;">
+        <p class="small">Component contribution to peak pressure</p>
+        <div style="height:34px;background:#d0d7e2;border-radius:17px;overflow:hidden;display:flex;">
+          <div id="peepBar" title="PEEP" style="height:100%;background:#9db7e8;"></div>
+          <div id="elasticBar" title="Elastic" style="height:100%;background:#1f6feb;"></div>
+          <div id="resBar" title="Resistive" style="height:100%;background:#f59e0b;"></div>
+        </div>
+        <p class="small">Light blue = PEEP; blue = elastic pressure; orange = resistive pressure.</p>
+      </div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Clinical interpretation</h2>
+    <div class="interp">Low compliance increases elastic pressure. High resistance increases resistive pressure. PEEP increases baseline airway pressure. Peak pressure includes elastic, resistive, and PEEP components; plateau pressure mainly reflects elastic load plus PEEP.</div>
+  </section>
+  <section class="card">
+    <h2>Clinical example and formative question</h2>
+    <p><strong>Example:</strong> ARDS with high plateau pressure versus asthma with high peak pressure and relatively normal plateau pressure.</p>
+    <div class="question"><strong>Question:</strong> A mechanically ventilated patient has increased peak pressure but normal plateau pressure. Is this more consistent with increased resistance or decreased compliance?<br><strong>Expected answer:</strong> Increased resistance, because peak pressure includes resistive load while plateau pressure more closely reflects elastic load and compliance.</div>
+  </section>
+</div>
+
+<div class="footer">Version: Locked v1.0 · Standalone HTML5 simulator · No external libraries required.</div>
+</main>
+<script>
+
+['vt','comp','res','flow','peep'].forEach(id=>document.getElementById(id).addEventListener('input', update));
+function update(){
+ const Vml=parseFloat(vt.value), Cml=parseFloat(comp.value), R=parseFloat(res.value), F=parseFloat(flow.value), PEEP=parseFloat(peep.value);
+ const Pel=Vml/Cml;
+ const Pres=R*F;
+ const Plat=Pel+PEEP;
+ const Peak=Pel+Pres+PEEP;
+ vtVal.textContent=Vml.toFixed(0); cVal.textContent=Cml.toFixed(0); rVal.textContent=R.toFixed(0); fVal.textContent=F.toFixed(1); peepVal.textContent=PEEP.toFixed(0);
+ pelOut.textContent=Pel.toFixed(1)+' cmH₂O';
+ presOut.textContent=Pres.toFixed(1)+' cmH₂O';
+ platOut.textContent=Plat.toFixed(1)+' cmH₂O';
+ peakOut.textContent=Peak.toFixed(1)+' cmH₂O';
+ let dom='Balanced';
+ if(Pel > Pres*1.4) dom='Compliance/elastic';
+ else if(Pres > Pel*1.4) dom='Resistance';
+ else dom='Mixed';
+ domOut.textContent=dom;
+ clinOut.textContent=dom==='Resistance'?'Obstructive-like':dom==='Compliance/elastic'?'Restrictive/ARDS-like':'Mixed';
+ peepBar.style.width=(PEEP/Peak*100)+'%';
+ elasticBar.style.width=(Pel/Peak*100)+'%';
+ resBar.style.width=(Pres/Peak*100)+'%';
+}
+function resetSim(){vt.value=500;comp.value=50;res.value=10;flow.value=0.6;peep.value=5;update();}
+update();
+
+</script>
+</body>
+</html>

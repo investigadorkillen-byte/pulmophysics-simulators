@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<!-- PulmoPhysics AI Tutor Simulator | Locked v1.0 | Do not modify after version-locking -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laplace Alveolar Stability Simulator</title>
+<style>
+:root{
+  --bg:#f7f9fb;
+  --card:#ffffff;
+  --ink:#18212f;
+  --muted:#5d6878;
+  --line:#dce3ec;
+  --accent:#1f6feb;
+  --good:#147d3f;
+  --warn:#b26a00;
+  --bad:#b42318;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.45;
+}
+header{
+  padding:28px 20px;
+  background:#101828;
+  color:white;
+}
+header h1{margin:0 0 8px;font-size:28px}
+header p{margin:0;color:#d0d7e2}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:18px;
+  box-shadow:0 2px 10px rgba(16,24,40,.04);
+}
+.full{grid-column:1/-1}
+h2{margin:0 0 12px;font-size:21px}
+h3{margin:16px 0 8px;font-size:17px}
+.formula{
+  font-size:22px;
+  font-weight:700;
+  text-align:center;
+  background:#eef4ff;
+  color:#143b7c;
+  border-radius:12px;
+  padding:14px;
+  margin:12px 0;
+}
+.control{margin:14px 0}
+.control label{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  font-weight:700;
+  margin-bottom:5px;
+}
+input[type=range]{width:100%}
+.output{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.metric{
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px;
+  background:#fbfcfe;
+}
+.metric .label{font-size:13px;color:var(--muted)}
+.metric .value{font-size:22px;font-weight:800;margin-top:4px}
+.interp{
+  border-left:5px solid var(--accent);
+  background:#f0f6ff;
+  padding:12px 14px;
+  border-radius:10px;
+}
+.question{
+  border-left:5px solid var(--warn);
+  background:#fff7ed;
+  padding:12px 14px;
+  border-radius:10px;
+}
+button{
+  background:#101828;
+  color:white;
+  border:none;
+  padding:10px 16px;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:700;
+}
+button:hover{opacity:.9}
+.visual{
+  min-height:220px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px dashed var(--line);
+  border-radius:14px;
+  background:#fbfcfe;
+  position:relative;
+  overflow:hidden;
+}
+.badge{
+  display:inline-block;
+  padding:4px 9px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+  background:#eef4ff;
+  color:#1f4d99;
+}
+.small{font-size:13px;color:var(--muted)}
+.footer{
+  margin-top:18px;
+  color:var(--muted);
+  font-size:13px;
+}
+@media(max-width:800px){
+  .grid{grid-template-columns:1fr}
+  .output{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Laplace Alveolar Stability Simulator</h1>
+  <p>Alveolar radius, surface tension, surfactant effect, and collapse tendency.</p>
+</header>
+<main>
+
+<div class="grid">
+  <section class="card">
+    <h2>Learning objective</h2>
+    <p>Explore alveolar pressure, surface tension, radius, surfactant, and collapse tendency.</p>
+    <div class="formula">P = 2T / r</div>
+    <div class="control"><label>Alveolar radius <span><span id="radVal"></span> μm</span></label><input id="rad" type="range" min="50" max="300" step="5" value="150"></div>
+    <div class="control"><label>Surface tension <span><span id="tenVal"></span> dyn/cm</span></label><input id="tension" type="range" min="5" max="70" step="1" value="35"></div>
+    <div class="control"><label>Surfactant effect <span><span id="surfVal"></span>% tension reduction</span></label><input id="surf" type="range" min="0" max="80" step="5" value="50"></div>
+    <button onclick="resetSim()">Reset</button>
+  </section>
+  <section class="card">
+    <h2>Calculated outputs</h2>
+    <div class="output">
+      <div class="metric"><div class="label">Effective surface tension</div><div class="value" id="teffOut"></div></div>
+      <div class="metric"><div class="label">Relative alveolar pressure</div><div class="value" id="pOut"></div></div>
+      <div class="metric"><div class="label">Collapse tendency</div><div class="value" id="collapseOut"></div></div>
+      <div class="metric"><div class="label">Interpretation</div><div class="value" id="intOut" style="font-size:18px"></div></div>
+    </div>
+  </section>
+  <section class="card full">
+    <h2>Alveolus visual</h2>
+    <div class="visual">
+      <div id="alveolus" style="width:160px;height:160px;border-radius:50%;background:#cfe3ff;border:8px solid #1f6feb;display:flex;align-items:center;justify-content:center;font-weight:800;color:#143b7c;">Alveolus</div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Clinical interpretation</h2>
+    <div class="interp">Small alveoli require higher pressure to remain open when surface tension is high. Surfactant lowers surface tension and helps stabilize alveoli.</div>
+  </section>
+  <section class="card">
+    <h2>Clinical example and formative question</h2>
+    <p><strong>Example:</strong> Surfactant deficiency and increased alveolar collapse tendency.</p>
+    <div class="question"><strong>Question:</strong> Why does surfactant help prevent collapse of small alveoli?<br><strong>Expected answer:</strong> Because it reduces surface tension, lowering the pressure required to keep small alveoli open.</div>
+  </section>
+</div>
+
+<div class="footer">Version: Locked v1.0 · Standalone HTML5 simulator · No external libraries required.</div>
+</main>
+<script>
+
+['rad','tension','surf'].forEach(id=>document.getElementById(id).addEventListener('input', update));
+function update(){
+ const r=parseFloat(rad.value), T=parseFloat(tension.value), S=parseFloat(surf.value);
+ const Teff=T*(1-S/100);
+ const P=2*Teff/r*100; // relative display
+ radVal.textContent=r.toFixed(0); tenVal.textContent=T.toFixed(0); surfVal.textContent=S.toFixed(0);
+ teffOut.textContent=Teff.toFixed(1)+' dyn/cm';
+ pOut.textContent=P.toFixed(1)+' relative';
+ let col='Low'; if(P>18) col='Moderate'; if(P>35) col='High';
+ collapseOut.textContent=col;
+ intOut.textContent=S>40?'Surfactant-protected':'Higher tension';
+ const size=70+(r-50)*0.7;
+ alveolus.style.width=size+'px'; alveolus.style.height=size+'px';
+ alveolus.style.borderWidth=(4+Teff/8)+'px';
+ alveolus.style.background = P>35 ? '#ffd7c2' : P>18 ? '#fff0c2' : '#cfe3ff';
+}
+function resetSim(){rad.value=150;tension.value=35;surf.value=50;update();}
+update();
+
+</script>
+</body>
+</html>

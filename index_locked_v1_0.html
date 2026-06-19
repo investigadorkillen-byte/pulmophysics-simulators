@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<!-- PulmoPhysics AI Tutor Simulator Package | Locked v1.0 | Do not modify after version-locking -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulmoPhysics HTML5 Simulators — Locked v1.0</title>
+<style>
+:root{
+  --bg:#f7f9fb;
+  --card:#ffffff;
+  --ink:#18212f;
+  --muted:#5d6878;
+  --line:#dce3ec;
+  --accent:#1f6feb;
+  --good:#147d3f;
+  --warn:#b26a00;
+  --bad:#b42318;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.45;
+}
+header{
+  padding:28px 20px;
+  background:#101828;
+  color:white;
+}
+header h1{margin:0 0 8px;font-size:28px}
+header p{margin:0;color:#d0d7e2}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:18px;
+  box-shadow:0 2px 10px rgba(16,24,40,.04);
+}
+.full{grid-column:1/-1}
+h2{margin:0 0 12px;font-size:21px}
+h3{margin:16px 0 8px;font-size:17px}
+.formula{
+  font-size:22px;
+  font-weight:700;
+  text-align:center;
+  background:#eef4ff;
+  color:#143b7c;
+  border-radius:12px;
+  padding:14px;
+  margin:12px 0;
+}
+.control{margin:14px 0}
+.control label{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  font-weight:700;
+  margin-bottom:5px;
+}
+input[type=range]{width:100%}
+.output{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.metric{
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px;
+  background:#fbfcfe;
+}
+.metric .label{font-size:13px;color:var(--muted)}
+.metric .value{font-size:22px;font-weight:800;margin-top:4px}
+.interp{
+  border-left:5px solid var(--accent);
+  background:#f0f6ff;
+  padding:12px 14px;
+  border-radius:10px;
+}
+.question{
+  border-left:5px solid var(--warn);
+  background:#fff7ed;
+  padding:12px 14px;
+  border-radius:10px;
+}
+button{
+  background:#101828;
+  color:white;
+  border:none;
+  padding:10px 16px;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:700;
+}
+button:hover{opacity:.9}
+.visual{
+  min-height:220px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px dashed var(--line);
+  border-radius:14px;
+  background:#fbfcfe;
+  position:relative;
+  overflow:hidden;
+}
+.badge{
+  display:inline-block;
+  padding:4px 9px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+  background:#eef4ff;
+  color:#1f4d99;
+}
+.small{font-size:13px;color:var(--muted)}
+.footer{
+  margin-top:18px;
+  color:var(--muted);
+  font-size:13px;
+}
+@media(max-width:800px){
+  .grid{grid-template-columns:1fr}
+  .output{grid-template-columns:1fr}
+}
+ a{color:#1f6feb;font-weight:700;text-decoration:none} li{margin:12px 0} a{color:#1f6feb;font-weight:700;text-decoration:none} li{margin:14px 0}</style>
+</head>
+<body>
+<header>
+<h1>PulmoPhysics HTML5 Simulators — Locked v1.0</h1>
+<p>Version-locked standalone simulator package for AI-guided respiratory physiology and physics learning.</p>
+</header>
+<main>
+<section class="card">
+<h2>Approved Simulator Link Index</h2>
+<ol>
+<li>
+      <a href="01_pressure_volume_transpulmonary_locked_v1_0.html">Pressure–Volume and Transpulmonary Pressure Simulator</a>
+      <div class="small">Boyle’s law, alveolar pressure, pleural pressure, transpulmonary pressure, and airflow direction.</div>
+    </li>
+<li>
+      <a href="02_respiratory_gas_laws_locked_v1_0.html">Respiratory Gas Laws Simulator</a>
+      <div class="small">Ideal gas equation, Dalton’s law, Henry’s law, partial pressure, and gas solubility.</div>
+    </li>
+<li>
+      <a href="03_ficks_law_diffusion_locked_v1_0.html">Fick’s Law Diffusion Simulator</a>
+      <div class="small">Alveolar-capillary diffusion, surface area, pressure gradient, diffusibility, and membrane thickness.</div>
+    </li>
+<li>
+      <a href="04_poiseuille_airway_resistance_locked_v1_0.html">Poiseuille Airway Resistance Simulator</a>
+      <div class="small">Airway radius, resistance, and relative airflow in obstructive physiology.</div>
+    </li>
+<li>
+      <a href="05_laplace_alveolar_stability_locked_v1_0.html">Laplace Alveolar Stability Simulator</a>
+      <div class="small">Alveolar radius, surface tension, surfactant effect, and collapse tendency.</div>
+    </li>
+<li>
+      <a href="06_respiratory_equation_motion_locked_v1_0.html">Respiratory Equation of Motion Simulator</a>
+      <div class="small">Compliance, resistance, flow, PEEP, peak pressure, and plateau pressure.</div>
+    </li>
+</ol>
+<p class="small">These are the fixed simulator files used for the version-locked module. No external libraries, internet search, databases, or dynamic content generation are required.</p>
+</section>
+<section class="card">
+<h2>Version Control Statement</h2>
+<p>Version: Locked v1.0. Status: version-locked before implementation. These files should not be modified after implementation unless a new version number is issued.</p>
+</section>
+</main>
+</body>
+</html>

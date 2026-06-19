@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<!-- PulmoPhysics AI Tutor Simulator | Locked v1.0 | Do not modify after version-locking -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Respiratory Gas Laws Simulator</title>
+<style>
+:root{
+  --bg:#f7f9fb;
+  --card:#ffffff;
+  --ink:#18212f;
+  --muted:#5d6878;
+  --line:#dce3ec;
+  --accent:#1f6feb;
+  --good:#147d3f;
+  --warn:#b26a00;
+  --bad:#b42318;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.45;
+}
+header{
+  padding:28px 20px;
+  background:#101828;
+  color:white;
+}
+header h1{margin:0 0 8px;font-size:28px}
+header p{margin:0;color:#d0d7e2}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:18px;
+  box-shadow:0 2px 10px rgba(16,24,40,.04);
+}
+.full{grid-column:1/-1}
+h2{margin:0 0 12px;font-size:21px}
+h3{margin:16px 0 8px;font-size:17px}
+.formula{
+  font-size:22px;
+  font-weight:700;
+  text-align:center;
+  background:#eef4ff;
+  color:#143b7c;
+  border-radius:12px;
+  padding:14px;
+  margin:12px 0;
+}
+.control{margin:14px 0}
+.control label{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  font-weight:700;
+  margin-bottom:5px;
+}
+input[type=range]{width:100%}
+.output{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.metric{
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px;
+  background:#fbfcfe;
+}
+.metric .label{font-size:13px;color:var(--muted)}
+.metric .value{font-size:22px;font-weight:800;margin-top:4px}
+.interp{
+  border-left:5px solid var(--accent);
+  background:#f0f6ff;
+  padding:12px 14px;
+  border-radius:10px;
+}
+.question{
+  border-left:5px solid var(--warn);
+  background:#fff7ed;
+  padding:12px 14px;
+  border-radius:10px;
+}
+button{
+  background:#101828;
+  color:white;
+  border:none;
+  padding:10px 16px;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:700;
+}
+button:hover{opacity:.9}
+.visual{
+  min-height:220px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px dashed var(--line);
+  border-radius:14px;
+  background:#fbfcfe;
+  position:relative;
+  overflow:hidden;
+}
+.badge{
+  display:inline-block;
+  padding:4px 9px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+  background:#eef4ff;
+  color:#1f4d99;
+}
+.small{font-size:13px;color:var(--muted)}
+.footer{
+  margin-top:18px;
+  color:var(--muted);
+  font-size:13px;
+}
+@media(max-width:800px){
+  .grid{grid-template-columns:1fr}
+  .output{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Respiratory Gas Laws Simulator</h1>
+  <p>Ideal gas equation, Dalton’s law, Henry’s law, partial pressure, and gas solubility.</p>
+</header>
+<main>
+
+<div class="grid">
+  <section class="card">
+    <h2>Learning objective</h2>
+    <p>Integrate the ideal gas equation, Dalton’s law, Henry’s law, partial pressures, and gas dissolution.</p>
+    <div class="formula">PV = nRT &nbsp;&nbsp; | &nbsp;&nbsp; P<sub>total</sub> = ΣP<sub>gas</sub> &nbsp;&nbsp; | &nbsp;&nbsp; C = kP</div>
+    <div class="control"><label>Volume <span><span id="vVal"></span> L</span></label><input id="v" type="range" min="1" max="6" step="0.1" value="3"></div>
+    <div class="control"><label>Gas amount <span><span id="nVal"></span> relative units</span></label><input id="n" type="range" min="0.5" max="3" step="0.1" value="1"></div>
+    <div class="control"><label>Temperature <span><span id="tVal"></span> K</span></label><input id="t" type="range" min="273" max="320" step="1" value="293"></div>
+    <div class="control"><label>Total pressure <span><span id="pbVal"></span> mmHg</span></label><input id="pb" type="range" min="450" max="760" step="5" value="760"></div>
+    <div class="control"><label>FiO₂ <span><span id="fio2Val"></span>%</span></label><input id="fio2" type="range" min="21" max="100" step="1" value="21"></div>
+    <div class="control"><label>Gas solubility <span><span id="kVal"></span> relative units</span></label><input id="k" type="range" min="0.02" max="1" step="0.02" value="0.10"></div>
+    <button onclick="resetSim()">Reset</button>
+  </section>
+  <section class="card">
+    <h2>Calculated outputs</h2>
+    <div class="output">
+      <div class="metric"><div class="label">Estimated gas pressure</div><div class="value" id="pOut"></div></div>
+      <div class="metric"><div class="label">Oxygen partial pressure</div><div class="value" id="po2Out"></div></div>
+      <div class="metric"><div class="label">Estimated dissolved gas</div><div class="value" id="dissOut"></div></div>
+      <div class="metric"><div class="label">Key distinction</div><div class="value" style="font-size:16px" id="distOut"></div></div>
+    </div>
+  </section>
+  <section class="card full">
+    <h2>Gas visualization</h2>
+    <div class="visual">
+      <div style="width:80%;max-width:650px;">
+        <div style="height:26px;background:#d0d7e2;border-radius:14px;overflow:hidden;">
+          <div id="o2bar" style="height:100%;width:21%;background:#1f6feb;"></div>
+        </div>
+        <p class="small">Blue bar = oxygen fraction within total pressure environment.</p>
+      </div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Clinical interpretation</h2>
+    <div class="interp">FiO₂ is a fraction, whereas PO₂ is a pressure. Oxygen partial pressure can decrease at altitude because total atmospheric pressure decreases even if oxygen fraction remains similar. Dissolved gas increases with partial pressure and solubility.</div>
+  </section>
+  <section class="card">
+    <h2>Clinical example and formative question</h2>
+    <p><strong>Example:</strong> Altitude-related decrease in oxygen partial pressure despite similar oxygen fraction.</p>
+    <div class="question">
+      <strong>Question:</strong> Why can oxygen partial pressure decrease at altitude even if the oxygen fraction in air remains approximately the same?<br>
+      <strong>Expected answer:</strong> Because total atmospheric pressure decreases, reducing the partial pressure of oxygen.
+    </div>
+  </section>
+</div>
+
+<div class="footer">Version: Locked v1.0 · Standalone HTML5 simulator · No external libraries required.</div>
+</main>
+<script>
+
+const ids = ['v','n','t','pb','fio2','k'];
+ids.forEach(id => document.getElementById(id).addEventListener('input', update));
+function update(){
+ const V=parseFloat(v.value), N=parseFloat(n.value), T=parseFloat(t.value), Pb=parseFloat(pb.value), F=parseFloat(fio2.value), K=parseFloat(k.value);
+ const P = 760 * (N/1) * (T/293) * (3/V);
+ const PO2 = Pb * (F/100);
+ const Diss = K * PO2;
+ vVal.textContent=V.toFixed(1); nVal.textContent=N.toFixed(1); tVal.textContent=T.toFixed(0); pbVal.textContent=Pb.toFixed(0); fio2Val.textContent=F.toFixed(0); kVal.textContent=K.toFixed(2);
+ pOut.textContent=P.toFixed(0)+' mmHg';
+ po2Out.textContent=PO2.toFixed(0)+' mmHg';
+ dissOut.textContent=Diss.toFixed(1)+' units';
+ distOut.textContent='FiO₂ ≠ PO₂';
+ o2bar.style.width=F+'%';
+}
+function resetSim(){v.value=3;n.value=1;t.value=293;pb.value=760;fio2.value=21;k.value=0.10;update();}
+update();
+
+</script>
+</body>
+</html>
